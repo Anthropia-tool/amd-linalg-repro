@@ -1,0 +1,42 @@
+==== f16_ToutF16Groupe64
+Adapter: AMD Radeon RX 9060 XT (device 0x7590), driver 32.0.32012.4004, highest SM 0x6A
+f16_ToutF16Groupe64.cso: CreateComputePipelineState 0x00000000, GetDeviceRemovedReason 0x00000000
+GPU/expected: -14/-14 -5/-5 -7/-7 -4/-4 -1/-1 -5/-5 4/4 13/13 7/7 -10/-10 -6/-6 -18/-18 3/3 -13/-13 -12/-12 4/4
+wrong values: 0 of 16
+==== f16_ToutF16
+Adapter: AMD Radeon RX 9060 XT (device 0x7590), driver 32.0.32012.4004, highest SM 0x6A
+f16_ToutF16.cso: CreateComputePipelineState 0x00000000, GetDeviceRemovedReason 0x00000000
+GPU/expected: -4/-14 6/-5 -2/-7 -1/-4 11/-1 2/-5 2/4 14/13 12/7 -11/-10 -6/-6 -9/-18 8/3 -11/-13 4/-12 2/4
+wrong values: 15 of 16
+==== f16_ResultatF32
+Unsupported LLVM builtin llvm.amdgcn.fdot2
+Adapter: AMD Radeon RX 9060 XT (device 0x7590), driver 32.0.32012.4004, highest SM 0x6A
+f16_ResultatF32.cso: CreateComputePipelineState 0x887A0005, GetDeviceRemovedReason 0x887A0020
+==== f16_ResultatF32Biais
+Unsupported LLVM builtin llvm.amdgcn.fdot2
+Adapter: AMD Radeon RX 9060 XT (device 0x7590), driver 32.0.32012.4004, highest SM 0x6A
+f16_ResultatF32Biais.cso: CreateComputePipelineState 0x887A0005, GetDeviceRemovedReason 0x887A0020
+==== fp8_V16_M8_R32
+Adapter: AMD Radeon RX 9060 XT (device 0x7590), driver 32.0.32012.4004, highest SM 0x6A
+fp8_V16_M8_R32.cso: CreateComputePipelineState 0x00000000, GetDeviceRemovedReason 0x00000000
+GPU/expected: -14/-14 -5/-5 -7/-7 -4/-4 -1/-1 -5/-5 4/4 13/13 7/7 -10/-10 -6/-6 -18/-18 3/3 -13/-13 -12/-12 4/4
+wrong values: 0 of 16
+==== fp8_V16_M8_R16
+Adapter: AMD Radeon RX 9060 XT (device 0x7590), driver 32.0.32012.4004, highest SM 0x6A
+fp8_V16_M8_R16.cso: CreateComputePipelineState 0x00000000, GetDeviceRemovedReason 0x00000000
+GPU/expected: -14/-14 -5/-5 -7/-7 -4/-4 -1/-1 -5/-5 4/4 13/13 7/7 -10/-10 -6/-6 -18/-18 3/3 -13/-13 -12/-12 4/4
+wrong values: 0 of 16
+==== fp8_V8_M16_R32
+Unsupported LLVM builtin llvm.amdgcn.fdot2
+Adapter: AMD Radeon RX 9060 XT (device 0x7590), driver 32.0.32012.4004, highest SM 0x6A
+fp8_V8_M16_R32.cso: CreateComputePipelineState 0x887A0005, GetDeviceRemovedReason 0x887A0020
+==== fp8_V8_M16_R16
+Adapter: AMD Radeon RX 9060 XT (device 0x7590), driver 32.0.32012.4004, highest SM 0x6A
+fp8_V8_M16_R16.cso: CreateComputePipelineState 0x00000000, GetDeviceRemovedReason 0x00000000
+GPU/expected: -14/-14 -5/-5 -7/-7 -4/-4 -1/-1 -5/-5 4/4 13/13 7/7 -10/-10 -6/-6 -18/-18 3/3 -13/-13 -12/-12 4/4
+wrong values: 0 of 16
+==== fp8_V8_M8_R16
+Adapter: AMD Radeon RX 9060 XT (device 0x7590), driver 32.0.32012.4004, highest SM 0x6A
+fp8_V8_M8_R16.cso: CreateComputePipelineState 0x00000000, GetDeviceRemovedReason 0x00000000
+GPU/expected: -14/-14 -5/-5 -7/-7 -4/-4 -1/-1 -5/-5 4/4 13/13 7/7 -10/-10 -6/-6 -18/-18 3/3 -13/-13 -12/-12 4/4
+wrong values: 0 of 16

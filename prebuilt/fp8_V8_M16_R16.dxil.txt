@@ -1,0 +1,138 @@
+;
+; Note: shader requires additional functionality:
+;       Linear Algebra
+;
+;
+; Input signature:
+;
+; Name                 Index   Mask Register SysValue  Format   Used
+; -------------------- ----- ------ -------- -------- ------- ------
+; no parameters
+;
+; Output signature:
+;
+; Name                 Index   Mask Register SysValue  Format   Used
+; -------------------- ----- ------ -------- -------- ------- ------
+; no parameters
+; shader hash: e3da5f0566acbd14e9e82c7dc994b362
+;
+; Pipeline Runtime Information: 
+;
+;PSVRuntimeInfo:
+; Compute Shader
+; NumThreads=(64,1,1)
+; NumBytesGroupSharedMemory: 0
+; MinimumExpectedWaveLaneCount: 0
+; MaximumExpectedWaveLaneCount: 4294967295
+; UsesViewID: false
+; SigInputElements: 0
+; SigOutputElements: 0
+; SigPatchConstOrPrimElements: 0
+; SigInputVectors: 0
+; SigOutputVectors[0]: 0
+; SigOutputVectors[1]: 0
+; SigOutputVectors[2]: 0
+; SigOutputVectors[3]: 0
+; EntryFunctionName: V8_M16_R16
+; LinAlgRuntimeInfoPresent: true
+;
+;
+; Buffer Definitions:
+;
+; Resource bind info for sortie
+; {
+;
+;   float4 $Element;                                  ; Offset:    0 Size:    16
+;
+; }
+;
+;
+; Resource Bindings:
+;
+; Name                                 Type  Format         Dim      ID      HLSL Bind  Count
+; ------------------------------ ---------- ------- ----------- ------- -------------- ------
+; matrice                           texture    byte         r/o      T0             t9     1
+; sortie                                UAV  struct         r/w      U0             u0     1
+;
+target datalayout = "e-m:e-p:32:32-i1:32-i8:8-i16:16-i32:32-i64:64-f16:16-f32:32-f64:64-n8:16:32:64"
+target triple = "dxil-ms-dx"
+
+%dx.types.Handle = type { i8* }
+%dx.types.ResBind = type { i32, i32, i32, i8 }
+%dx.types.ResourceProperties = type { i32, i32 }
+%dx.types.LinAlgMatrixC8M16N16U0S0 = type { i8* }
+%struct.ByteAddressBuffer = type { i32 }
+%"class.RWStructuredBuffer<vector<float, 4> >" = type { <4 x float> }
+
+define void @V8_M16_R16() {
+  %1 = call %dx.types.Handle @dx.op.createHandleFromBinding(i32 217, %dx.types.ResBind { i32 0, i32 0, i32 0, i8 1 }, i32 0, i1 false)  ; CreateHandleFromBinding(bind,index,nonUniformIndex)
+  %2 = call %dx.types.Handle @dx.op.createHandleFromBinding(i32 217, %dx.types.ResBind { i32 9, i32 9, i32 0, i8 0 }, i32 9, i1 false)  ; CreateHandleFromBinding(bind,index,nonUniformIndex)
+  %3 = call i32 @dx.op.threadIdInGroup.i32(i32 95, i32 0)  ; ThreadIdInGroup(component)
+  %4 = call %dx.types.Handle @dx.op.annotateHandle(i32 216, %dx.types.Handle %2, %dx.types.ResourceProperties { i32 11, i32 0 })  ; AnnotateHandle(res,props)  resource: ByteAddressBuffer
+  %5 = call %dx.types.LinAlgMatrixC8M16N16U0S0 @dx.op.linAlgMatrixLoadFromDescriptor.mC8M16N16U0S0(i32 325, %dx.types.Handle %4, i32 0, i32 32, i32 0, i32 128)  ; LinAlgMatrixLoadFromDescriptor(handle,offset,stride,layout,align)
+  %6 = call <16 x half> @dx.op.linAlgMatVecMulAdd.v16f16.mC8M16N16U0S0.v4i32.v16f16(i32 337, %dx.types.LinAlgMatrixC8M16N16U0S0 %5, i1 true, <4 x i32> <i32 939571392, i32 12107840, i32 -1195360200, i32 -1069533184>, i32 21, <16 x half> <half 0xH3C00, half 0xH3C00, half 0xH3C00, half 0xH3C00, half 0xH3C00, half 0xH3C00, half 0xH3C00, half 0xH3C00, half 0xH3C00, half 0xH3C00, half 0xH3C00, half 0xH3C00, half 0xH3C00, half 0xH3C00, half 0xH3C00, half 0xH3C00>)  ; LinAlgMatVecMulAdd(matrix,isOutputSigned,inputVector,inputInterpretation,biasVector)
+  %7 = fpext <16 x half> %6 to <16 x float>
+  %8 = icmp eq i32 %3, 0
+  br i1 %8, label %9, label %18
+
+; <label>:9                                       ; preds = %0
+  %10 = shufflevector <16 x float> %7, <16 x float> undef, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+  %11 = call %dx.types.Handle @dx.op.annotateHandle(i32 216, %dx.types.Handle %1, %dx.types.ResourceProperties { i32 4108, i32 16 })  ; AnnotateHandle(res,props)  resource: RWStructuredBuffer<stride=16>
+  call void @dx.op.rawBufferVectorStore.v4f32(i32 304, %dx.types.Handle %11, i32 0, i32 0, <4 x float> %10, i32 4)  ; RawBufferVectorStore(uav,index,elementOffset,value0,alignment)
+  %12 = shufflevector <16 x float> %7, <16 x float> undef, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
+  %13 = call %dx.types.Handle @dx.op.annotateHandle(i32 216, %dx.types.Handle %1, %dx.types.ResourceProperties { i32 4108, i32 16 })  ; AnnotateHandle(res,props)  resource: RWStructuredBuffer<stride=16>
+  call void @dx.op.rawBufferVectorStore.v4f32(i32 304, %dx.types.Handle %13, i32 1, i32 0, <4 x float> %12, i32 4)  ; RawBufferVectorStore(uav,index,elementOffset,value0,alignment)
+  %14 = shufflevector <16 x float> %7, <16 x float> undef, <4 x i32> <i32 8, i32 9, i32 10, i32 11>
+  %15 = call %dx.types.Handle @dx.op.annotateHandle(i32 216, %dx.types.Handle %1, %dx.types.ResourceProperties { i32 4108, i32 16 })  ; AnnotateHandle(res,props)  resource: RWStructuredBuffer<stride=16>
+  call void @dx.op.rawBufferVectorStore.v4f32(i32 304, %dx.types.Handle %15, i32 2, i32 0, <4 x float> %14, i32 4)  ; RawBufferVectorStore(uav,index,elementOffset,value0,alignment)
+  %16 = shufflevector <16 x float> %7, <16 x float> undef, <4 x i32> <i32 12, i32 13, i32 14, i32 15>
+  %17 = call %dx.types.Handle @dx.op.annotateHandle(i32 216, %dx.types.Handle %1, %dx.types.ResourceProperties { i32 4108, i32 16 })  ; AnnotateHandle(res,props)  resource: RWStructuredBuffer<stride=16>
+  call void @dx.op.rawBufferVectorStore.v4f32(i32 304, %dx.types.Handle %17, i32 3, i32 0, <4 x float> %16, i32 4)  ; RawBufferVectorStore(uav,index,elementOffset,value0,alignment)
+  br label %18
+
+; <label>:18                                      ; preds = %9, %0
+  ret void
+}
+
+; Function Attrs: nounwind readnone
+declare i32 @dx.op.threadIdInGroup.i32(i32, i32) #0
+
+; Function Attrs: nounwind
+declare void @dx.op.rawBufferVectorStore.v4f32(i32, %dx.types.Handle, i32, i32, <4 x float>, i32) #1
+
+; Function Attrs: nounwind
+declare %dx.types.LinAlgMatrixC8M16N16U0S0 @dx.op.linAlgMatrixLoadFromDescriptor.mC8M16N16U0S0(i32, %dx.types.Handle, i32, i32, i32, i32) #1
+
+; Function Attrs: nounwind
+declare <16 x half> @dx.op.linAlgMatVecMulAdd.v16f16.mC8M16N16U0S0.v4i32.v16f16(i32, %dx.types.LinAlgMatrixC8M16N16U0S0, i1, <4 x i32>, i32, <16 x half>) #1
+
+; Function Attrs: nounwind readnone
+declare %dx.types.Handle @dx.op.annotateHandle(i32, %dx.types.Handle, %dx.types.ResourceProperties) #0
+
+; Function Attrs: nounwind readnone
+declare %dx.types.Handle @dx.op.createHandleFromBinding(i32, %dx.types.ResBind, i32, i1) #0
+
+attributes #0 = { nounwind readnone }
+attributes #1 = { nounwind }
+
+!dx.targetTypes = !{!0}
+!llvm.ident = !{!1}
+!dx.version = !{!2}
+!dx.valver = !{!2}
+!dx.shaderModel = !{!3}
+!dx.resources = !{!4}
+!dx.entryPoints = !{!10}
+
+!0 = !{%dx.types.LinAlgMatrixC8M16N16U0S0 undef, i32 8, i32 16, i32 16, i32 0, i32 0}
+!1 = !{!"dxcoob 1.10.2611.19 (b6a4228f9)"}
+!2 = !{i32 1, i32 10}
+!3 = !{!"cs", i32 6, i32 10}
+!4 = !{!5, !7, null, null}
+!5 = !{!6}
+!6 = !{i32 0, %struct.ByteAddressBuffer* undef, !"", i32 0, i32 9, i32 1, i32 11, i32 0, null}
+!7 = !{!8}
+!8 = !{i32 0, %"class.RWStructuredBuffer<vector<float, 4> >"* undef, !"", i32 0, i32 0, i32 1, i32 12, i1 false, i1 false, i1 false, !9}
+!9 = !{i32 1, i32 16}
+!10 = !{void ()* @V8_M16_R16, !"V8_M16_R16", null, !4, !11}
+!11 = !{i32 0, i64 2207621578768, i32 4, !12}
+!12 = !{i32 64, i32 1, i32 1}
