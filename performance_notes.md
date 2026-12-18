@@ -60,3 +60,27 @@ Possible reasons, not verified:
   operations. Our benchmarks always keep full 64-thread groups active, which may be the case this
   grouping handles best. A workload with partial waves (divergence, early returns) could behave
   differently, both in speed and, per issue 2, in correctness.
+
+5) Follow-up: Thread scope is slow when a 32-lane block is incomplete
+---------------------------------------------------------------------
+Same synthetic MLP (section 1), same system. Some lanes return early before the network
+(pattern by SV_GroupIndex in 64-thread groups). Median ms, D3D12 FP32 / LinAlg Thread (F16).
+(FP32 in this variant compiles slower than in section 1; compare FP32 only within this table.)
+
+  pattern                                  L=32           L=64
+  all lanes active                         1.06 / 0.35    7.69 / 0.65
+  31 of 32 active (last lane of block off) 1.05 / 0.60    7.67 / 1.78
+  16 of 32, alternating                    1.01 / 0.58    7.64 / 1.72
+  16 of 32, contiguous                     1.01 / 0.57    7.58 / 1.69
+  1 of 32                                  0.99 / 0.53    7.52 / 1.66
+  first half of the image, full blocks     0.51 / 0.18    3.97 / 0.34
+
+- All or nothing: a single missing lane in a 32-lane block makes Thread scope 1.7x slower at L=32
+  and 2.7x slower at L=64. 31 active lanes or 1 active lane cost about the same.
+- Not a "less work" effect: the same half of the work costs 0.18 ms with full blocks
+  and 0.57 ms with incomplete blocks. FP32 does not change with incomplete blocks.
+- Results stayed correct in all 34 cases of this shader (issue 2 depends on the shader shape).
+- This may explain part of the gap with the Evolve figures: NRC queries naturally leave lanes inactive.
+  Not verified: their network, GPU and VALU code differ.
+- Practical workaround on this driver: let every lane of a 32-lane block run the network and
+  discard unused results, instead of returning early.
