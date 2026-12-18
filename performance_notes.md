@@ -84,3 +84,25 @@ Same synthetic MLP (section 1), same system. Some lanes return early before the 
   Not verified: their network, GPU and VALU code differ.
 - Practical workaround on this driver: let every lane of a 32-lane block run the network and
   discard unused results, instead of returning early.
+
+6) Workarounds for the incomplete-block slowdown
+------------------------------------------------
+Same benchmark as section 5, 70 cases, all results correct, no device removal. LinAlg Thread F16, median ms (L=32 / L=64).
+
+  active lanes per 32-lane block   early return    workaround 1: all lanes run   workaround 2: compact, 256-thread groups
+  32 of 32                         0.34 / 0.66     0.35 / 0.65                   0.36 / 0.66
+  31 of 32                         0.60 / 1.78     0.36 / 0.65                   0.36 / 0.66
+  16 of 32                         0.58 / 1.70     0.35 / 0.65                   0.19 / 0.34
+  1 of 32                          0.54 / 1.68     0.35 / 0.64                   0.09 / 0.15
+  first half of the image          0.18 / 0.35     0.35 / 0.65                   0.19 / 0.35
+
+- Workaround 1: no early return; inactive lanes run the network on a neutral input and discard the result.
+  Simplest; fixed cost, it does not benefit from less work.
+- Workaround 2: active lanes write their task index to groupshared memory, then the first lanes of the group
+  process the compacted tasks in full 32-lane blocks (the last partial block uses workaround 1).
+  Best in every case: 6x (L=32) and 11x (L=64) faster than early return with 1 active lane in 32;
+  at most 5 % overhead when all lanes are active. Needs 256-thread groups; with 64-thread groups it gains
+  almost nothing over workaround 1.
+- Both remove the penalty: the slow path comes from the incomplete 32-lane block, not from the amount of math.
+- Limitation: inputs are computed, not read from memory. In real rendering, compaction moves neighbouring
+  pixels apart, which may cost some cache efficiency.

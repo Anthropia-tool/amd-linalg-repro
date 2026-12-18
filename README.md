@@ -28,6 +28,7 @@ Files
 - shaders_pistes.hlsl : follow-up cases (matrix layouts for bug 1, active threads for bug 2), see follow_up_results.txt
 - follow_up_results.txt : results of the follow-up cases
 - performance_notes.md : timing notes (not a bug): Thread vs Wave scope, FP32 and Vulkan, compared with the Evolve figures
+- minidxnn_notes.md : code reading (not measured): why AMD's MiniDXNN library does not hit the incomplete-block slowdown
 - run_all.bat      : runs every case in its own process (bug 1 removes the device).
 - output_rx9060xt.txt : output of run_all.bat on the system above.
 - prebuilt/        : repro.exe, the .cso files, the DXIL disassembly, and D3D12Core.dll (Agility SDK 1.621.0, loaded
