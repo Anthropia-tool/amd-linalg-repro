@@ -10,8 +10,10 @@ Two driver issues with the retail HLSL LinAlg Matrix API (dx/linalg.h, MatrixSco
    ("Unsupported LLVM builtin llvm.amdgcn.fdot2"), returns 0x887A0005, device removed
    (GetDeviceRemovedReason 0x887A0020). The driver reports F16/F16/F32/F32 and F8/F16/F32/F32 as supported.
    It fails for both an F16 vector and an F8 vector. An F8 matrix with an F32 result works.
-2. All-F16 MultiplyAdd with [numthreads(1,1,1)] returns wrong values (mostly NaN).
-   The identical code with [numthreads(64,1,1)] (thread 0 writes) is exact.
+2. All-F16 MultiplyAdd returns wrong values (mostly NaN) unless one aligned block of 32 threads
+   (threads 0-31 or 32-63 of the group) is fully active. With [numthreads(1,1,1)] it is always wrong; with
+   [numthreads(64,1,1)] and all threads active it is exact; an early return of some threads can make it wrong
+   again (see follow_up_results.txt). Thread-scope operations are allowed in divergent control flow.
 
 The matrix (16x16) and the vector hold small integers in [-2, 2], so the exact result is known.
 
@@ -23,6 +25,9 @@ Files
                      Usage: repro.exe <shader.cso> <f16|f8>   (f8 = F8 matrix with 16-byte rows, f16 = F16 matrix with 32-byte rows)
 - build.bat        : builds repro.exe and compiles every entry point to .cso (+ DXIL disassembly .dxil.txt).
                      Run from an "x64 Native Tools Command Prompt for VS". Needs DXC 1.10.2611 (dxc.exe in this folder or on PATH).
+- shaders_pistes.hlsl : follow-up cases (matrix layouts for bug 1, active threads for bug 2), see follow_up_results.txt
+- follow_up_results.txt : results of the follow-up cases
+- performance_notes.md : timing notes (not a bug): Thread vs Wave scope, FP32 and Vulkan, compared with the Evolve figures
 - run_all.bat      : runs every case in its own process (bug 1 removes the device).
 - output_rx9060xt.txt : output of run_all.bat on the system above.
 - prebuilt/        : repro.exe, the .cso files, the DXIL disassembly, and D3D12Core.dll (Agility SDK 1.621.0, loaded

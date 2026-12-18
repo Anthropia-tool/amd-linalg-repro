@@ -1,0 +1,17 @@
+Follow-up tests (same system: RX 9060 XT, driver 26.20.12.04, Agility 1.621, DXC 1.10.2611). Shader: shaders_pistes.hlsl.
+
+1) Bug 1 (F16 matrix, F32 result) does not depend on the matrix layout.
+   MulOptimal and ColMajor fail the same way as RowMajor: CreateComputePipelineState 0x887A0005,
+   device removed 0x887A0020, with 1-thread and 64-thread groups.
+
+2) Bug 2 (all-F16 MultiplyAdd gives wrong values / NaN) depends on how many threads are active, not on the group size.
+   Group of 64 threads (one wave), only some threads execute the MultiplyAdd (the others return early):
+     active threads 0..0, 0..1, 0..3, 0..7, 0..15, 0..23, 0..30   -> wrong (16 of 16 values)
+     active threads 0..31, 0..32, 0..43, 0..62, 0..63             -> correct
+     active threads 32..63                                         -> correct
+     active threads 32..32, 1..31, 16..31, 8..39, 16..47           -> wrong
+   Group sizes 1, 2, 4, 8, 16 with all threads active -> wrong; 32, 48, 64 -> correct.
+   Observed rule: the result is correct only when one aligned block of 32 threads (0..31 or 32..63) is fully active.
+   This includes the threads that read the result back, even when those threads are outside the full block.
+   The spec allows thread-scope matrix-vector operations in divergent control flow, so an early return
+   (for example out-of-range pixels) must not change the result of the threads that are still active.
